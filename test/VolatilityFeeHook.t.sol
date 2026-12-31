@@ -8,7 +8,6 @@ import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
 import {IHooks} from "@uniswap/v4-core/src/interfaces/IHooks.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
-import {SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import {HookMiner} from "../src/vendor/uniswap-v4/HookMiner.sol";
 import {VolatilityFeeHook} from "../src/VolatilityFeeHook.sol";
 
@@ -45,7 +44,7 @@ contract VolatilityFeeHookTest is Test {
         vm.prank(MANAGER);
         hook.afterInitialize(address(this), key, uint160(1 << 96), 0);
 
-        SwapParams memory params = PoolOperation.SwapParams({
+        IPoolManager.SwapParams memory params = PoolOperation.SwapParams({
             zeroForOne: true,
             amountSpecified: -1,
             sqrtPriceLimitX96: uint160(1 << 96) - 1
