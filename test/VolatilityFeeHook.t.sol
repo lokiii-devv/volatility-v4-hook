@@ -44,7 +44,7 @@ contract VolatilityFeeHookTest is Test {
         vm.prank(MANAGER);
         hook.afterInitialize(address(this), key, uint160(1 << 96), 0);
 
-        IPoolManager.SwapParams memory params = PoolOperation.SwapParams({
+        IPoolManager.SwapParams memory params = IPoolManager.SwapParams({
             zeroForOne: true,
             amountSpecified: -1,
             sqrtPriceLimitX96: uint160(1 << 96) - 1
