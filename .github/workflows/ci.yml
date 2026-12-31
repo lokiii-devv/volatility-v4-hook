@@ -30,3 +30,14 @@ jobs:
         run: forge test -vvv
       - name: Gas report
         run: forge test --gas-report
+      - name: Install Slither
+        run: python -m pip install --upgrade slither-analyzer
+      - name: Run Slither static analysis
+        run: slither . --exclude-dependencies --fail-none --json slither-report.json
+      - name: Upload Slither JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: slither-static-analysis
+          path: slither-report.json
+          if-no-files-found: warn
