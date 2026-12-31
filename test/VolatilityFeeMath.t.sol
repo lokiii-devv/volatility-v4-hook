@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.26;
+
+import {Test} from "forge-std/Test.sol";
+import {VolatilityFeeMath} from "../src/VolatilityFeeMath.sol";
+
+contract VolatilityFeeMathTest is Test {
+    function test_EwmaUsesConfiguredAlpha() public pure {
+        assertEq(VolatilityFeeMath.nextEwma(100, 300, 5_000), 200);
+    }
+
+    function test_AbsoluteTickDeltaHandlesBothDirections() public pure {
+        assertEq(VolatilityFeeMath.absTickDelta(-100, 100), 200);
+        assertEq(VolatilityFeeMath.absTickDelta(100, -100), 200);
+    }
+
+    function test_FeeSurchargeIsCapped() public pure {
+        uint24 fee = VolatilityFeeMath.feePips(3_000, 100, 10_000, 1_000);
+        assertEq(fee, 13_000);
+        assertLe(fee, 13_000);
+    }
+
+    function testFuzz_EwmaStaysBetweenInputs(uint32 previous, uint24 delta, uint16 alpha) public {
+        alpha = uint16(bound(alpha, 1, 10_000));
+        uint32 next = VolatilityFeeMath.nextEwma(previous, delta, alpha);
+        assertLe(next, previous > delta ? previous : delta);
+        assertGe(next, previous < delta ? previous : delta);
+    }
+
+    function testFuzz_FeeNeverExceedsConfiguredCap(
+        uint24 baseFee,
+        uint24 perTick,
+        uint24 maxSurcharge,
+        uint32 ewma
+    ) public {
+        baseFee = uint24(bound(baseFee, 0, 1_000_000));
+        maxSurcharge = uint24(bound(maxSurcharge, 0, 1_000_000 - baseFee));
+        uint24 fee = VolatilityFeeMath.feePips(baseFee, perTick, maxSurcharge, ewma);
+        assertLe(fee, baseFee + maxSurcharge);
+    }
+
+    function test_RevertsOnZeroAlpha() public {
+        vm.expectRevert(VolatilityFeeMath.InvalidAlpha.selector);
+        VolatilityFeeMath.nextEwma(1, 2, 0);
+    }
+}
