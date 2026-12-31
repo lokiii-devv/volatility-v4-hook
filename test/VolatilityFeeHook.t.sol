@@ -9,7 +9,7 @@ import {IHooks} from "@uniswap/v4-core/src/interfaces/IHooks.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
 import {SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
-import {HookMiner} from "@uniswap/v4-hooks-public/src/utils/HookMiner.sol";
+import {HookMiner} from "../src/vendor/uniswap-v4/HookMiner.sol";
 import {VolatilityFeeHook} from "../src/VolatilityFeeHook.sol";
 
 contract VolatilityFeeHookTest is Test {
