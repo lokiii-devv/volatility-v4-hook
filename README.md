@@ -2,7 +2,7 @@
 
 A Uniswap v4 research hook that overrides dynamic LP swap fees using an exponentially weighted average of per-swap absolute tick movement.
 
-> **Status:** hook implementation, arithmetic tests, CREATE2 deployment script, and CI are published. Testnet deployment and independent audit are not claimed.
+> **Status:** implemented research hook. GitHub Actions CI run #44 passed formatting, compilation, 8 unit/fuzz tests, and gas reporting. Testnet deployment and independent audit are not claimed.
 
 ## Implemented scope
 
@@ -37,14 +37,14 @@ flowchart TD
 
 ```bash
 forge install foundry-rs/forge-std --no-commit
-forge install Uniswap/v4-core --no-commit
+forge install Uniswap/v4-core@v4.0.0 --no-commit
 forge fmt
 forge build --sizes
 forge test -vvv
 forge test --gas-report
 ```
 
-The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. Full PoolManager/fork integration testing remains outstanding.
+The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. [Successful CI run #44](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53025934414) reported 8 passed / 0 failed, including 512 fuzz cases across two arithmetic properties. Full PoolManager/fork integration testing remains outstanding.
 
 ## Security review
 
