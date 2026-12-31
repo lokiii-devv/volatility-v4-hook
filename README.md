@@ -1,63 +1,63 @@
 # Volatility v4 Hook
 
-A Uniswap v4 hook research project exploring volatility-aware swap fees and market-quality incentives using on-chain state.
+A Uniswap v4 research hook that overrides dynamic LP swap fees using an exponentially weighted average of per-swap absolute tick movement.
 
-> **Portfolio positioning:** Uniswap v4 hook research focused on volatility-aware fees and market-quality incentives. Independent audit and Base Sepolia deployment are planned milestones, not completed claims. Experimental; not suitable for production use.
+> **Status:** hook implementation, arithmetic tests, CREATE2 deployment script, and CI are published. Testnet deployment and independent audit are not claimed.
 
-## Research question
+## Implemented scope
 
-Can a hook use a bounded estimate of recent price movement to adjust swap fees predictably, while avoiding unsafe state updates, manipulation incentives, and excessive gas overhead?
+- Uniswap v4 BaseHook integration with afterInitialize, beforeSwap, and afterSwap callbacks.
+- Per-pool observation state keyed by PoolId.
+- EWMA update of absolute tick movement after swaps.
+- Capped fee surcharge returned with LPFeeLibrary.OVERRIDE_FEE_FLAG.
+- Dynamic-fee pool requirement.
+- CREATE2 hook-address mining for the declared permission bits.
+- Fuzz tests for EWMA bounds, signed tick differences, and fee caps.
 
-## Proposed architecture
+**Important model limitation:** this is a per-swap tick-movement proxy, not a time-weighted or annualized realized-volatility estimator. Its output depends on swap frequency and transaction ordering. LVR recapture is not implemented.
+
+## Architecture
 
 ```mermaid
 flowchart TD
-  S[Swap callback] --> H[Volatility Hook]
-  H --> E[EWMA estimator]
-  E --> F[Fee policy]
-  F --> P[Bounded dynamic fee]
-  H --> G[Guardrails and access checks]
-  G --> S
-  M[Pool manager state] --> H
+  PM[Uniswap v4 PoolManager] --> AI[afterInitialize: seed tick]
+  PM --> BS[beforeSwap: return bounded fee override]
+  PM --> AS[afterSwap: read tick and update EWMA]
+  AS --> EWMA[Per-pool EWMA state]
+  EWMA --> BS
 ```
-
-## Planned components
-
-- Uniswap v4 hook with only the required callback permissions.
-- Fixed-point EWMA-style volatility estimator with explicit bounds and reset behavior.
-- Fee policy with minimum, maximum, and per-update movement limits.
-- Foundry tests for callback permissions, arithmetic boundaries, initialization, and state transitions.
-- Fuzzing with Foundry and Medusa.
-- Optional Next.js dashboard for pool metrics and fee observations.
-
-## Design constraints
-
-- Do not assume a single-block tick delta is a robust volatility oracle.
-- Specify observation window, sampling cadence, and manipulation cost.
-- Guard against integer overflow, underflow, stale observations, and zero-liquidity edge cases.
-- Keep fee computation deterministic and bounded.
-- Evaluate whether fee changes create adverse selection or can be gamed by sandwiching.
-- Treat LVR recapture as a research hypothesis requiring empirical evaluation, not a guaranteed outcome.
 
 ## Stack
 
 - Solidity 0.8.26 and Foundry
-- Uniswap v4-core / v4-periphery (versions to be pinned with implementation)
-- TypeScript / Next.js for optional frontend
-- Medusa and Slither for additional testing and static analysis
+- Uniswap v4-core and v4-periphery
+- HookMiner CREATE2 deployment pattern
 
-## Development
+## Build and test
 
 ```bash
-forge build
+forge install foundry-rs/forge-std --no-commit
+forge install Uniswap/v4-core --no-commit
+forge install Uniswap/v4-periphery --no-commit
+forge fmt
+forge build --sizes
 forge test -vvv
-forge test --fuzz-runs 10000
-forge snapshot
+forge test --gas-report
 ```
 
-## Verification
+The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. Full PoolManager/fork integration testing remains outstanding.
 
-**Current evidence:** this repository currently publishes the research specification, proposed architecture, and Foundry configuration. The hook implementation, automated test suite, measured gas report, independent audit report, and deployment addresses have not yet been published. Base Sepolia is the intended testnet target; a deployment will be claimed only when its transaction and explorer references are available.
+## Security review
+
+- [Threat model](audits/THREAT_MODEL.md)
+- This document is a design threat model, not an independent audit.
+- Remaining work includes sandwich/manipulation simulation, sampling-rate analysis, pool integration tests, gas profiling, and testing against pinned dependency commits.
+
+## Base Sepolia deployment
+
+See [deployment/base-sepolia.md](deployment/base-sepolia.md). The official Uniswap deployments page lists Base Sepolia chain ID 84532 and the PoolManager address used in the example workflow. The workflow deploys only the hook contract; it does not create a pool, seed liquidity, or route swaps.
+
+To enable manual deployment, add repository secrets BASE_SEPOLIA_RPC_URL and TESTNET_DEPLOYER_PRIVATE_KEY. No deployment address or transaction hash is published yet.
 
 ## License
 
