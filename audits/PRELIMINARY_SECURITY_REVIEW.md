@@ -51,7 +51,7 @@ The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or a
 
 ## CI verification evidence
 
-The current corrected hook source uses the BaseHook and HookMiner utilities from the Uniswap v4 hooks-public package rather than legacy v4-periphery paths. CI is still being verified against the corrected package installation. No successful build/test run or deployed hook address is claimed in this document until the corrected workflow completes.
+The corrected source vendors minimal, MIT-attributed BaseHook, ImmutableState, and HookMiner helpers from the Uniswap v4 repositories under `src/vendor/uniswap-v4/`; v4-core remains the direct external dependency. This avoids recursively installing large upstream development dependency trees. The CI workflow for this lean setup is queued; no successful build/test run or deployed hook address is claimed until it completes.
 
 ## Required before production use
 
