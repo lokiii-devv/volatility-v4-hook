@@ -1,0 +1,43 @@
+name: Deploy volatility hook to Base Sepolia
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      BASE_SEPOLIA_RPC_URL: ${{ secrets.BASE_SEPOLIA_RPC_URL }}
+      PRIVATE_KEY: ${{ secrets.TESTNET_DEPLOYER_PRIVATE_KEY }}
+      POOL_MANAGER: 0x05E73354cFDd6745C338b50BcFDfA3Aa6fA03408
+      BASE_FEE_PIPS: 3000
+      FEE_PER_TICK_PIPS: 100
+      MAX_SURCHARGE_PIPS: 10000
+      EWMA_ALPHA_BPS: 5000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Validate required secrets
+        run: |
+          test -n "$BASE_SEPOLIA_RPC_URL"
+          test -n "$PRIVATE_KEY"
+      - name: Install dependencies
+        run: |
+          forge install foundry-rs/forge-std --no-commit
+          forge install Uniswap/v4-core --no-commit
+          forge install Uniswap/v4-periphery --no-commit
+      - name: Run unit and fuzz tests
+        run: forge test -vvv
+      - name: Deploy hook with mined permission address
+        run: forge script script/DeployHook.s.sol:DeployVolatilityHook --rpc-url "$BASE_SEPOLIA_RPC_URL" --broadcast -vvvv
+      - name: Preserve broadcast record
+        uses: actions/upload-artifact@v4
+        with:
+          name: volatility-hook-base-sepolia-broadcast
+          path: broadcast/84532/
+          if-no-files-found: error
