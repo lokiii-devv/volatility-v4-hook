@@ -49,8 +49,9 @@ The Foundry tests cover hook-address permission matching, dynamic-fee override b
 
 ## Security review
 
+- [Preliminary internal security review](audits/PRELIMINARY_SECURITY_REVIEW.md)
 - [Threat model](audits/THREAT_MODEL.md)
-- This document is a design threat model, not an independent audit.
+- The review explains sampling-rate dependence, address-bit deployment risk, and missing end-to-end pool integration. It is not an independent audit.
 - Remaining work includes sandwich/manipulation simulation, sampling-rate analysis, pool integration tests, gas profiling, and testing against pinned dependency commits.
 
 ## Base Sepolia deployment
