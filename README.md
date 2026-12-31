@@ -44,11 +44,12 @@ forge test -vvv
 forge test --gas-report
 ```
 
-The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. [Successful CI run #44](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53025934414) reported 8 passed / 0 failed, including 512 fuzz cases across two arithmetic properties. Full PoolManager/fork integration testing remains outstanding.
+The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. [CI with Slither run](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53026294623) reported 8 passed / 0 failed, including 512 fuzz cases across two arithmetic properties, plus a successful Slither report upload. Full PoolManager/fork integration testing remains outstanding.
 
 ## Security review
 
 - [Preliminary internal security review](audits/PRELIMINARY_SECURITY_REVIEW.md)
+- [Slither static-analysis triage](audits/SLITHER_TRIAGE.md)
 - [Threat model](audits/THREAT_MODEL.md)
 - The review explains sampling-rate dependence, address-bit deployment risk, and missing end-to-end pool integration. It is not an independent audit.
 - Remaining work includes sandwich/manipulation simulation, sampling-rate analysis, pool integration tests, gas profiling, and testing against pinned dependency commits.
