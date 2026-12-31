@@ -2,7 +2,7 @@
 
 A Uniswap v4 research hook that overrides dynamic LP swap fees using an exponentially weighted average of per-swap absolute tick movement.
 
-> **Status:** implemented research hook. GitHub Actions CI run #48 passed formatting, compilation, 8 unit/fuzz tests, and gas reporting. Testnet deployment and independent audit are not claimed.
+> **Status:** implemented research hook. GitHub Actions CI run #48 passed formatting, compilation, 8 unit/fuzz tests, gas reporting, and Slither artifact upload. Testnet deployment and independent audit are not claimed.
 
 ## Implemented scope
 
