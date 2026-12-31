@@ -39,8 +39,16 @@ contract VolatilityFeeMathTest is Test {
         assertLe(fee, baseFee + maxSurcharge);
     }
 
+    function callNextEwma(uint32 previous, uint24 delta, uint16 alpha)
+        external
+        pure
+        returns (uint32)
+    {
+        return VolatilityFeeMath.nextEwma(previous, delta, alpha);
+    }
+
     function test_RevertsOnZeroAlpha() public {
         vm.expectRevert(VolatilityFeeMath.InvalidAlpha.selector);
-        VolatilityFeeMath.nextEwma(1, 2, 0);
+        this.callNextEwma(1, 2, 0);
     }
 }
