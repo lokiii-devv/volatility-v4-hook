@@ -11,7 +11,6 @@ import {BalanceDelta} from "@uniswap/v4-core/src/types/BalanceDelta.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {BeforeSwapDelta} from "@uniswap/v4-core/src/types/BeforeSwapDelta.sol";
 import {ImmutableState} from "./ImmutableState.sol";
-import {ModifyLiquidityParams, SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 
 /// @title Base Hook
 /// @notice Minimal upstream BaseHook wrapper used to validate permissions and gate callbacks.
@@ -47,11 +46,11 @@ abstract contract BaseHook is IHooks, ImmutableState {
     }
 
     function beforeAddLiquidity(
-        address sender, PoolKey calldata key, ModifyLiquidityParams calldata params, bytes calldata data
+        address sender, PoolKey calldata key, IPoolManager.ModifyLiquidityParams calldata params, bytes calldata data
     ) external onlyPoolManager returns (bytes4) {
         return _beforeAddLiquidity(sender, key, params, data);
     }
-    function _beforeAddLiquidity(address, PoolKey calldata, ModifyLiquidityParams calldata, bytes calldata)
+    function _beforeAddLiquidity(address, PoolKey calldata, IPoolManager.ModifyLiquidityParams calldata, bytes calldata)
         internal virtual returns (bytes4)
     {
         revert HookNotImplemented();
@@ -75,7 +74,7 @@ abstract contract BaseHook is IHooks, ImmutableState {
         return _afterAddLiquidity(sender, key, params, delta, feesAccrued, data);
     }
     function _afterAddLiquidity(
-        address, PoolKey calldata, ModifyLiquidityParams calldata, BalanceDelta,
+        address, PoolKey calldata, IPoolManager.ModifyLiquidityParams calldata, BalanceDelta,
         BalanceDelta, bytes calldata
     ) internal virtual returns (bytes4, BalanceDelta) {
         revert HookNotImplemented();
@@ -94,12 +93,12 @@ abstract contract BaseHook is IHooks, ImmutableState {
         revert HookNotImplemented();
     }
 
-    function beforeSwap(address sender, PoolKey calldata key, SwapParams calldata params, bytes calldata data)
+    function beforeSwap(address sender, PoolKey calldata key, IPoolManager.SwapParams calldata params, bytes calldata data)
         external onlyPoolManager returns (bytes4, BeforeSwapDelta, uint24)
     {
         return _beforeSwap(sender, key, params, data);
     }
-    function _beforeSwap(address, PoolKey calldata, SwapParams calldata, bytes calldata)
+    function _beforeSwap(address, PoolKey calldata, IPoolManager.SwapParams calldata, bytes calldata)
         internal virtual returns (bytes4, BeforeSwapDelta, uint24)
     {
         revert HookNotImplemented();
