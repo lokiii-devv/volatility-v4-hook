@@ -1,6 +1,6 @@
 name: Deploy volatility hook to Base Sepolia
 
-on:
+"on":
   workflow_dispatch:
 
 permissions:
