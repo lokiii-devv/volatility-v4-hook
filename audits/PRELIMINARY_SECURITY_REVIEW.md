@@ -51,7 +51,13 @@ The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or a
 
 ## CI verification evidence
 
-The corrected source vendors minimal, MIT-attributed BaseHook, ImmutableState, and HookMiner helpers from the Uniswap v4 repositories under `src/vendor/uniswap-v4/`; v4-core remains the direct external dependency. This avoids recursively installing large upstream development dependency trees. The CI workflow for this lean setup is queued; no successful build/test run or deployed hook address is claimed until it completes.
+The corrected source vendors minimal, MIT-attributed BaseHook, ImmutableState, and HookMiner helpers from the Uniswap v4 repositories under `src/vendor/uniswap-v4/`; Uniswap v4-core is pinned to `v4.0.0`.
+
+GitHub Actions run **#44** for commit `a4a6db598351213e63e8602ca8636d99ebf9e050` completed successfully on 2027-01-01. Formatting, compilation with Solidity 0.8.26, unit/fuzz tests, and gas-report steps passed. The test suites reported **8 passed, 0 failed**: six arithmetic tests (including 512 fuzz cases across two properties) and two hook callback/address-permission tests.
+
+Workflow: https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53025934414
+
+This is CI verification of the recorded commit only. It is not an independent audit, full PoolManager integration test, or deployment verification.
 
 ## Required before production use
 
