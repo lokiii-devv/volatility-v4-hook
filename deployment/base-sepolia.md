@@ -22,7 +22,7 @@ For local use, copy `.env.example` to `.env` and never commit the filled file.
 
 ```bash
 forge install foundry-rs/forge-std --no-commit
-forge install Uniswap/v4-core --no-commit
+forge install Uniswap/v4-core@v4.0.0 --no-commit
 forge test -vvv
 source .env
 forge script script/DeployHook.s.sol:DeployVolatilityHook \
