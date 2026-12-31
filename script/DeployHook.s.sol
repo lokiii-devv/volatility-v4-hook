@@ -4,7 +4,7 @@ pragma solidity 0.8.26;
 import {Script} from "forge-std/Script.sol";
 import {Hooks} from "@uniswap/v4-core/src/libraries/Hooks.sol";
 import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
-import {HookMiner} from "@uniswap/v4-hooks-public/src/utils/HookMiner.sol";
+import {HookMiner} from "../src/vendor/uniswap-v4/HookMiner.sol";
 import {VolatilityFeeHook} from "../src/VolatilityFeeHook.sol";
 
 /// @notice Mines a hook address with required permission bits and deploys using the CREATE2 proxy.
@@ -26,9 +26,9 @@ contract DeployVolatilityHook is Script {
         (address predicted, bytes32 salt) =
             HookMiner.find(CREATE2_DEPLOYER, flags, type(VolatilityFeeHook).creationCode, args);
 
-        vm.startBroadcast(privateKey);
+        vm.broadcast(privateKey);
         hook = new VolatilityFeeHook{salt: salt}(manager, baseFee, feePerTick, maxSurcharge, alpha);
-        vm.stopBroadcast();
+        
 
         require(address(hook) == predicted, "hook address mismatch");
     }
