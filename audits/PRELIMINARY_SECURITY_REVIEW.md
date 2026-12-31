@@ -53,7 +53,7 @@ The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or a
 
 The corrected source vendors minimal, MIT-attributed BaseHook, ImmutableState, and HookMiner helpers from the Uniswap v4 repositories under `src/vendor/uniswap-v4/`; Uniswap v4-core is pinned to `v4.0.0`.
 
-GitHub Actions run for commit `6a089efeca38d22e2567345b5e3959a86add2ace` completed successfully on 2027-01-01. Formatting, compilation with Solidity 0.8.26, unit/fuzz tests, gas-report, Slither, and JSON artifact upload all passed. The tests reported **8 passed, 0 failed**: six arithmetic tests (including 512 fuzz cases across two properties) and two hook callback/address-permission tests.
+GitHub Actions run **#48** for commit `6a089efeca38d22e2567345b5e3959a86add2ace` completed successfully on 2027-01-01. Formatting, compilation with Solidity 0.8.26, unit/fuzz tests, gas-report, Slither, and JSON artifact upload all passed. The tests reported **8 passed, 0 failed**: six arithmetic tests (including 512 fuzz cases across two properties) and two hook callback/address-permission tests.
 
 Workflow: https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53026294623
 
