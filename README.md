@@ -30,15 +30,14 @@ flowchart TD
 ## Stack
 
 - Solidity 0.8.26 and Foundry
-- Uniswap v4-core and v4-periphery
-- HookMiner CREATE2 deployment pattern
+- Uniswap v4-core
+- MIT-attributed, minimal local copies of Uniswap BaseHook, ImmutableState, and HookMiner utilities under `src/vendor/uniswap-v4/`
 
 ## Build and test
 
 ```bash
 forge install foundry-rs/forge-std --no-commit
 forge install Uniswap/v4-core --no-commit
-forge install Uniswap/v4-periphery --no-commit
 forge fmt
 forge build --sizes
 forge test -vvv
