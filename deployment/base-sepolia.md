@@ -24,6 +24,7 @@ For local use, copy `.env.example` to `.env` and never commit the filled file.
 forge install foundry-rs/forge-std --no-commit
 forge install Uniswap/v4-core --no-commit
 forge install Uniswap/v4-periphery --no-commit
+forge install Uniswap/v4-hooks-public --no-commit
 forge test -vvv
 source .env
 forge script script/DeployHook.s.sol:DeployVolatilityHook \
