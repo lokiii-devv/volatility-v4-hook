@@ -4,7 +4,7 @@ pragma solidity 0.8.26;
 import {Script} from "forge-std/Script.sol";
 import {Hooks} from "@uniswap/v4-core/src/libraries/Hooks.sol";
 import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
-import {HookMiner} from "@uniswap/v4-periphery/src/utils/HookMiner.sol";
+import {HookMiner} from "@uniswap/v4-hooks-public/src/utils/HookMiner.sol";
 import {VolatilityFeeHook} from "../src/VolatilityFeeHook.sol";
 
 /// @notice Mines a hook address with required permission bits and deploys using the CREATE2 proxy.
