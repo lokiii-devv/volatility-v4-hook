@@ -2,7 +2,7 @@
 
 A Uniswap v4 hook research project exploring volatility-aware swap fees and market-quality incentives using on-chain state.
 
-> **Status:** Initial scaffold. Not audited. Not deployed. Experimental research; not suitable for production use.
+> **Portfolio positioning:** Uniswap v4 hook research focused on volatility-aware fees and market-quality incentives. Independent audit and Base Sepolia deployment are planned milestones, not completed claims. Experimental; not suitable for production use.
 
 ## Research question
 
@@ -57,7 +57,7 @@ forge snapshot
 
 ## Verification
 
-This scaffold does not claim completed tests, measured gas costs, security review, or deployment. Those results will be added only after commands have been run and evidence captured. Base Sepolia is the intended testnet target; no contract address is available yet.
+**Current evidence:** this repository currently publishes the research specification, proposed architecture, and Foundry configuration. The hook implementation, automated test suite, measured gas report, independent audit report, and deployment addresses have not yet been published. Base Sepolia is the intended testnet target; a deployment will be claimed only when its transaction and explorer references are available.
 
 ## License
 
