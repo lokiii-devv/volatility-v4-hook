@@ -4,7 +4,7 @@
 **Review date:** 2027-01-01  
 **Status:** preliminary; not an independent audit, certification, or production approval  
 **Scope:** `src/VolatilityFeeHook.sol`, `src/VolatilityFeeMath.sol`, local hook/mining helpers, unit tests, real PoolManager integration test, and deployment script  
-**Excluded:** Base Sepolia fork state, production routing infrastructure, extensive economic simulations, and any independent review.
+**Excluded:** Base Sepolia fork state, production routing infrastructure, historical-market economic validation, gas-adjusted LP PnL, and any independent review.
 
 ## Executive summary
 
@@ -49,7 +49,7 @@ The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or a
 - Observation state is keyed by PoolId, separating pool state.
 - Fee surcharge is capped by configured parameters and maximum LP fee constraints.
 - The hook does not request custom accounting return-delta permissions.
-- A real PoolManager test now exercises initialization, liquidity provision, and a swap through the hook.
+- Real PoolManager tests now exercise initialization, liquidity provision, swap execution, per-pool observation isolation, and a bounded fee increase after observed movement. CI also runs a fixed-range concentrated-liquidity inventory stress model with single-sided range exits and fee sensitivity.
 
 ## CI and static-analysis evidence
 
