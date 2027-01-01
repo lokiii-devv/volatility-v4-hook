@@ -28,8 +28,10 @@
 - [x] Build, Foundry unit/fuzz tests, gas reporting, Slither, and severity gate in CI.
 - [x] Local real-PoolManager integration test initializes a dynamic-fee pool, adds liquidity, and swaps.
 - [x] Sampling-rate dependence documented with a deterministic executable experiment.
+- [x] Add deterministic fixed-range concentrated-liquidity inventory, synthetic turnover, range-exit and fee-sensitivity stress scenarios to CI.
+- [x] Add a real PoolManager test that checks a fee increase after observed movement and enforces the configured fee cap.
 - [ ] Select and justify a statistically meaningful volatility estimator.
-- [ ] Complete adversarial economic simulations and publish results.
+- [ ] Complete adversarial economic simulations using reproducible historical pool data; the current inventory extension remains synthetic and does not model MEV, trader response, or realized LP PnL.
 - [ ] Validate target-chain PoolManager and CREATE2 deployer configuration.
 - [ ] Obtain independent review for the exact candidate commit.
 - [ ] Deployment and interactive testnet demonstration (tracked separately and intentionally not performed in this work).
