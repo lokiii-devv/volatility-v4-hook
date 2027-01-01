@@ -26,6 +26,17 @@ jobs:
         run: |
           test -n "$BASE_SEPOLIA_RPC_URL"
           test -n "$PRIVATE_KEY"
+      - name: Check deployer address and Base Sepolia balance
+        run: |
+          DEPLOYER_ADDRESS="$(cast wallet address --private-key "$PRIVATE_KEY")"
+          BALANCE_WEI="$(cast balance "$DEPLOYER_ADDRESS" --rpc-url "$BASE_SEPOLIA_RPC_URL")"
+          MIN_BALANCE_WEI=1000000000000000
+          echo "Deployer: $DEPLOYER_ADDRESS"
+          echo "Balance: $(cast from-wei "$BALANCE_WEI") ETH"
+          if [ "$BALANCE_WEI" -lt "$MIN_BALANCE_WEI" ]; then
+            echo "::error::Deployer needs at least 0.001 Base Sepolia ETH. Fund this test-only address and rerun."
+            exit 1
+          fi
       - name: Install dependencies
         run: |
           forge install foundry-rs/forge-std --no-commit
