@@ -26,6 +26,11 @@ jobs:
         run: |
           test -n "$BASE_SEPOLIA_RPC_URL"
           test -n "$PRIVATE_KEY"
+          ACTUAL_CHAIN_ID="$(cast chain-id --rpc-url "$BASE_SEPOLIA_RPC_URL")"
+          if [ "$ACTUAL_CHAIN_ID" != "84532" ]; then
+            echo "::error::Refusing deployment: RPC chain ID is $ACTUAL_CHAIN_ID, expected Base Sepolia (84532)."
+            exit 1
+          fi
       - name: Check deployer address and Base Sepolia balance
         run: |
           DEPLOYER_ADDRESS="$(cast wallet address --private-key "$PRIVATE_KEY")"
@@ -44,7 +49,7 @@ jobs:
       - name: Run unit and fuzz tests
         run: forge test -vvv
       - name: Deploy hook with mined permission address
-        run: forge script script/DeployHook.s.sol:DeployVolatilityHook --rpc-url "$BASE_SEPOLIA_RPC_URL" --broadcast -vvvv
+        run: forge script script/DeployHook.s.sol:DeployVolatilityHook --rpc-url "$BASE_SEPOLIA_RPC_URL" --chain-id 84532 --broadcast -vvvv
       - name: Preserve broadcast record
         uses: actions/upload-artifact@v4
         with:
