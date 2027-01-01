@@ -2,7 +2,7 @@
 
 A Uniswap v4 research hook that overrides dynamic LP swap fees using an exponentially weighted average of per-swap absolute tick movement.
 
-> **Status:** implemented research hook. GitHub Actions run [#54](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53113631490) passed compilation, 9 unit/fuzz/integration tests, gas reporting, and Slither artifact upload. Testnet deployment and independent audit are not claimed.
+> **Status:** implemented research hook. GitHub Actions run [#63](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53113953256) passed compilation, 9 unit/fuzz/integration tests, gas reporting, and Slither artifact upload. Testnet deployment and independent audit are not claimed.
 
 ## Implemented scope
 
@@ -45,11 +45,12 @@ forge test -vvv
 forge test --gas-report
 ```
 
-The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. [Latest passing CI run](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53113631490) reported 9 passed / 0 failed, including the real PoolManager integration test and the arithmetic fuzz tests. This is local EVM integration evidence, not a Base Sepolia deployment or a mainnet fork test.
+The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. [Latest passing CI run #63](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53113953256) reported 9 passed / 0 failed, including the real PoolManager integration test and the arithmetic fuzz tests. This is local EVM integration evidence, not a Base Sepolia deployment or a mainnet fork test.
 
 ## Security review
 
 - [Preliminary internal security review](audits/PRELIMINARY_SECURITY_REVIEW.md)
+- [Independent review scope](audits/EXTERNAL_REVIEW_SCOPE.md)
 - [Slither static-analysis triage](audits/SLITHER_TRIAGE.md)
 - [Threat model](audits/THREAT_MODEL.md)
 - The review explains sampling-rate dependence, address-bit deployment risk, and missing end-to-end pool integration. It is not an independent audit.
@@ -57,7 +58,7 @@ The Foundry tests cover hook-address permission matching, dynamic-fee override b
 
 ## Base Sepolia deployment
 
-See [deployment/base-sepolia.md](deployment/base-sepolia.md). The official Uniswap deployments page lists Base Sepolia chain ID 84532 and the PoolManager address used in the example workflow. The workflow deploys only the hook contract; it does not create a pool, seed liquidity, or route swaps.
+See [deployment/base-sepolia.md](deployment/base-sepolia.md) and [the deployment evidence template](deployment/RECORD_TEMPLATE.md). The official Uniswap deployments page lists Base Sepolia chain ID 84532 and the PoolManager address used in the example workflow. The workflow deploys only the hook contract; it does not create a pool, seed liquidity, or route swaps.
 
 To enable manual deployment, add repository secrets BASE_SEPOLIA_RPC_URL and TESTNET_DEPLOYER_PRIVATE_KEY. No deployment address or transaction hash is published yet.
 
