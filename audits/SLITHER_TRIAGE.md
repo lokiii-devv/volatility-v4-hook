@@ -1,14 +1,14 @@
 # Slither Static-Analysis Triage — Volatility Fee Hook
 
 **Tool:** Slither via GitHub Actions  
-**Run:** [#72 — static-analysis pipeline](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53114453688)  
+**Run:** [#53158029716 — main-branch static-analysis pipeline](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53158029716)  
 **Artifact:** `slither-static-analysis` (JSON)  
 **Scope:** hook implementation, math library, vendored helpers, and tests; dependencies excluded  
 **Status:** automated static scan; not an independent audit.
 
 ## Scan summary
 
-Slither analyzed 26 contracts and reported five detector results.
+Slither analyzed 26 contracts with 102 detectors and reported five result entries; the severity gate passed with no untriaged High/Medium finding.
 
 | Detector | Triage |
 |---|---|
@@ -21,7 +21,7 @@ The five result count includes separate compiler-version notices for different u
 
 ## Integration evidence and remaining limits
 
-- CI run #72 includes a real PoolManager test that initializes a dynamic-fee pool, adds liquidity, and executes a swap through the hook.
+- Main-branch CI run #53158029716 includes three real PoolManager tests: a dynamic-fee pool swap, observation isolation across two pools, and a fee override increase after observed tick movement with the configured cap enforced.
 - The test checks that the hook's observation matches PoolManager's resulting tick.
 - This is local EVM integration coverage, not a Base Sepolia fork test or testnet deployment.
 - The EWMA remains a per-swap tick-movement proxy; sampling frequency and transaction ordering affect its output.

@@ -2,7 +2,7 @@
 
 A Uniswap v4 research hook that overrides dynamic LP swap fees using an exponentially weighted average of per-swap absolute tick movement.
 
-> **Status:** research prototype with security-hardening CI and a reproducible sampling-cadence experiment. The hook is not represented as an economically validated volatility oracle, an independent audit, or a production LP strategy. Testnet deployment is not claimed.
+> **Status:** research prototype. Main-branch CI [run #53158029716](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53158029716) passed 15 Foundry tests, four deterministic Python model checks, gas reporting, Slither and the severity gate. This does not constitute an independent audit, historical-market validation, or a production LP strategy.
 
 ## Implemented scope
 
@@ -47,9 +47,12 @@ forge test -vvv
 forge test --gas-report
 python3 scripts/volatility_sampling_demo.py
 python3 scripts/volatility_stress_scenarios.py
+python3 scripts/volatility_economic_comparison.py
+python3 scripts/volatility_lp_inventory_simulation.py
+python3 -m unittest scripts.test_volatility_lp_inventory -v
 ```
 
-The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. A real PoolManager integration test exercises pool initialization, liquidity provision, and a swap. CI also runs deterministic Python experiments for sampling-rate dependence, tick oscillation, one-off spikes followed by quiet swaps, and the configured fee bound. These are estimator-behavior tests, not market or LP PnL simulations.
+The 15 Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, fee caps, real PoolManager initialization/liquidity/swap, per-pool state isolation, and fee response after observed movement. CI also runs four Python checks: sampling cadence, synthetic estimator stress, synthetic fee/markout comparison, and concentrated-liquidity inventory plus sensitivity checks. The models are reproducible synthetic experiments, not historical market or actual LP PnL simulations.
 
 ## Economic comparison experiment
 
