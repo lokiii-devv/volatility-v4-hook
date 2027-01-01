@@ -2,7 +2,7 @@
 
 A Uniswap v4 research hook that overrides dynamic LP swap fees using an exponentially weighted average of per-swap absolute tick movement.
 
-> **Status:** implemented research hook. GitHub Actions run [#72](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53114453688) passed compilation, 9 unit/fuzz/integration tests, gas reporting, and Slither artifact upload. Testnet deployment and independent audit are not claimed.
+> **Status:** research prototype with security-hardening CI and a reproducible sampling-cadence experiment. The hook is not represented as an economically validated volatility oracle, an independent audit, or a production LP strategy. Testnet deployment is not claimed.
 
 ## Implemented scope
 
@@ -13,9 +13,9 @@ A Uniswap v4 research hook that overrides dynamic LP swap fees using an exponent
 - Dynamic-fee pool requirement.
 - CREATE2 hook-address mining for the declared permission bits.
 - Fuzz tests for EWMA bounds, signed tick differences, and fee caps.
-- Real PoolManager integration test using Uniswap v4's test routers: initializes a dynamic-fee pool, adds liquidity, executes a swap, and checks the hook's post-swap observation against PoolManager state.
+- Real PoolManager integration test using Uniswap v4 test routers: initialize a dynamic-fee pool, add liquidity, execute a swap, and check the hook's post-swap observation against PoolManager state.
 
-**Important model limitation:** this is a per-swap tick-movement proxy, not a time-weighted or annualized realized-volatility estimator. Its output depends on swap frequency and transaction ordering. LVR recapture is not implemented.
+**Important model limitation:** this is a per-swap tick-movement proxy, not a time-weighted or annualized realized-volatility estimator. Its output depends on swap frequency and transaction ordering. Extra no-movement swaps can decay the EWMA even when the coarse price path is unchanged. LVR recapture is not implemented.
 
 ## Architecture
 
@@ -31,8 +31,8 @@ flowchart TD
 ## Stack
 
 - Solidity 0.8.26 and Foundry
-- Uniswap v4-core
-- MIT-attributed, minimal local copies of Uniswap BaseHook, ImmutableState, and HookMiner utilities under `src/vendor/uniswap-v4/`
+- Uniswap v4-core v4.0.0
+- MIT-attributed minimal local copies of Uniswap BaseHook, ImmutableState, and HookMiner utilities under `src/vendor/uniswap-v4/`
 
 ## Build and test
 
@@ -43,24 +43,25 @@ forge fmt
 forge build --sizes
 forge test -vvv
 forge test --gas-report
+python3 scripts/volatility_sampling_demo.py
 ```
 
-The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. [Latest passing CI run #72](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53114453688) reported 9 passed / 0 failed, including the real PoolManager integration test and the arithmetic fuzz tests. This is local EVM integration evidence, not a Base Sepolia deployment or a mainnet fork test.
+The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. A real PoolManager integration test exercises pool initialization, liquidity provision, and a swap. CI also runs the deterministic Python experiment that demonstrates per-swap sampling-rate dependence.
 
-## Security review
+## Security review and research documentation
 
 - [Preliminary internal security review](audits/PRELIMINARY_SECURITY_REVIEW.md)
 - [Independent review scope](audits/EXTERNAL_REVIEW_SCOPE.md)
 - [Slither static-analysis triage](audits/SLITHER_TRIAGE.md)
 - [Threat model](audits/THREAT_MODEL.md)
-- The review explains sampling-rate dependence, address-bit deployment risk, and missing end-to-end pool integration. It is not an independent audit.
-- Remaining work includes sandwich/manipulation simulation, sampling-rate analysis, testing against a Base Sepolia fork, gas profiling, and testing against pinned dependency commits.
+- [Sampling-rate experiment and interpretation](docs/SAMPLING_RATE_EXPERIMENT.md)
+- [Research and release-readiness register](docs/RELEASE_READINESS.md)
+
+These are internal engineering and research documents, not an independent audit. The script demonstrates a known estimator limitation; it does not establish economic safety or recommend production parameters. Before any production consideration, compare time-normalized alternatives on reproducible paths and simulate adversarial tick paths, different sampling frequencies, sandwiching, self-trading, LP outcomes, and user execution costs against static-fee baselines.
 
 ## Base Sepolia deployment
 
-See [deployment/base-sepolia.md](deployment/base-sepolia.md) and [the deployment evidence template](deployment/RECORD_TEMPLATE.md). The official Uniswap deployments page lists Base Sepolia chain ID 84532 and the PoolManager address used in the example workflow. The workflow deploys only the hook contract; it does not create a pool, seed liquidity, or route swaps.
-
-To enable manual deployment, add repository secrets BASE_SEPOLIA_RPC_URL and TESTNET_DEPLOYER_PRIVATE_KEY. No deployment address or transaction hash is published yet.
+**Not performed.** See [deployment/base-sepolia.md](deployment/base-sepolia.md) and the deployment evidence template. The workflow deploys only the hook contract; it does not create a pool, seed liquidity, or route swaps. Deployment and interactive on-chain demonstration are kept as separate pending work.
 
 ## License
 
