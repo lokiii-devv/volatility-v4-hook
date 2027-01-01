@@ -28,6 +28,8 @@ jobs:
         run: python3 scripts/volatility_sampling_demo.py
       - name: Verify synthetic estimator stress scenarios
         run: python3 scripts/volatility_stress_scenarios.py
+      - name: Verify synthetic LP fee and markout comparison
+        run: python3 scripts/volatility_economic_comparison.py
       - name: Gas report
         run: forge test --gas-report
       - name: Install Slither
