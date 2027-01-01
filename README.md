@@ -49,6 +49,10 @@ python3 scripts/volatility_stress_scenarios.py
 
 The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. A real PoolManager integration test exercises pool initialization, liquidity provision, and a swap. CI also runs deterministic Python experiments for sampling-rate dependence, tick oscillation, one-off spikes followed by quiet swaps, and the configured fee bound. These are estimator-behavior tests, not market or LP PnL simulations.
 
+## Economic comparison experiment
+
+[LP fee and markout comparison](docs/ECONOMIC_COMPARISON.md) and [the deterministic script](scripts/volatility_economic_comparison.py) compare the current dynamic fee arithmetic with a static-fee baseline under synthetic paths. The markout calculation is a toy proxy, not LP PnL or evidence of economic safety.
+
 ## Security review and research documentation
 
 - [Preliminary internal security review](audits/PRELIMINARY_SECURITY_REVIEW.md)
