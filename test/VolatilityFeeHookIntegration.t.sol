@@ -54,7 +54,7 @@ contract VolatilityFeeHookIntegrationTest is Deployers {
 
         (int24 lastTick, uint32 ewmaAfterSwap, bool stillInitialized) =
             hook.getObservation(poolId);
-        (,,, int24 managerTick) = manager.getSlot0(poolId);
+        (, int24 managerTick,,) = manager.getSlot0(poolId);
 
         assertTrue(stillInitialized);
         assertEq(lastTick, managerTick);
