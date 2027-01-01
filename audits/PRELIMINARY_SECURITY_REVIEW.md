@@ -3,14 +3,14 @@
 **Review type:** repository-internal source review and design-risk assessment  
 **Review date:** 2027-01-01  
 **Status:** preliminary; not an independent audit, certification, or production approval  
-**Scope:** `src/VolatilityFeeHook.sol`, `src/VolatilityFeeMath.sol`, tests, and deployment script  
-**Excluded:** canonical PoolManager implementation, exact Base Sepolia fork state, routing infrastructure, pool/liquidity provisioning, economic simulations, and any independent review.
+**Scope:** `src/VolatilityFeeHook.sol`, `src/VolatilityFeeMath.sol`, local hook/mining helpers, unit tests, real PoolManager integration test, and deployment script  
+**Excluded:** Base Sepolia fork state, production routing infrastructure, extensive economic simulations, and any independent review.
 
 ## Executive summary
 
-The hook is designed for dynamic-fee Uniswap v4 pools. It records a per-pool EWMA of absolute tick movement after swaps and returns a bounded fee override before swaps. The hook requests afterInitialize, beforeSwap, and afterSwap permissions, and does not request custom accounting deltas.
+The hook is designed for dynamic-fee Uniswap v4 pools. It records a per-pool EWMA of absolute tick movement after swaps and returns a bounded fee override before swaps. It requests afterInitialize, beforeSwap, and afterSwap permissions, and does not request custom accounting deltas.
 
-The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or annualized realized-volatility estimator. Consequently the result depends on swap frequency, transaction ordering, liquidity conditions, and the observation history.
+The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or annualized realized-volatility estimator. Consequently the result depends on swap frequency, transaction ordering, liquidity conditions, and observation history.
 
 ## Findings and residual risks
 
@@ -18,8 +18,8 @@ The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or a
 
 - **Severity:** High economic-design risk; not a demonstrated contract exploit.
 - **Location:** `_afterSwap()`, `VolatilityFeeMath.nextEwma()`.
-- **Observation:** every swap updates the EWMA by the absolute tick movement since the prior swap. Two markets with the same price path but different swap frequency may produce different estimates; an attacker may also influence observed movement through transaction ordering or self-trading.
-- **Impact:** the fee can be noisy, gameable, or poorly correlated with realized volatility. A fee surcharge may be triggered by activity that does not represent persistent market risk.
+- **Observation:** every swap updates the EWMA by absolute tick movement since the prior swap. Two markets with the same price path but different swap frequency may produce different estimates; an attacker may also influence observed movement through transaction ordering or self-trading.
+- **Impact:** the fee can be noisy, gameable, or poorly correlated with realized volatility.
 - **Mitigation:** evaluate time-weighted observations, fixed sampling intervals, robust TWAP/volatility estimators, rate limits, and adversarial sandwich/self-trade simulations. Publish empirical comparisons against static fees.
 - **Status:** open research issue; central limitation of the prototype.
 
@@ -27,19 +27,20 @@ The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or a
 
 - **Severity:** High deployment/configuration risk.
 - **Location:** `getHookPermissions()`, `DeployHook.s.sol`.
-- **Observation:** Uniswap v4 encodes callback permissions in the low bits of the hook address. The hook constructor validates the address/permission agreement. Deployment must mine using the exact creation code, constructor arguments, and deterministic CREATE2 deployer used on the target chain.
-- **Impact:** using the wrong deployer, constructor args, package version, or permission mask can make deployment fail or deploy to an address with incorrect behavior.
-- **Mitigation:** keep address mining and deployment in one script; assert the deployed address equals the mined address; verify the address bits and bytecode after deployment. Confirm the deterministic deployer and PoolManager on the target chain.
-- **Status:** addressed in deployment script by address assertion; still requires an actual testnet deployment and verification.
+- **Observation:** Uniswap v4 encodes callback permissions in the low bits of the hook address. Deployment must mine using exact creation code, constructor arguments, and deterministic CREATE2 deployer for the target chain.
+- **Impact:** incorrect deployer, constructor args, package version, or permission mask can make deployment fail or deploy to an address with incorrect behavior.
+- **Mitigation:** mine and deploy in one script; assert the deployed address equals the mined address; verify address bits and bytecode after deployment; confirm the target chain's CREATE2 deployer and PoolManager.
+- **Status:** deployment script includes address assertion; actual testnet deployment and verification remain outstanding.
 
-### HOOK-003 — Pool initialization and economic integration are not end-to-end tested
+### HOOK-003 — Real PoolManager integration coverage was previously missing
 
 - **Severity:** Medium integration risk.
-- **Location:** hook callbacks and deployment docs.
-- **Observation:** current tests exercise address permission matching, initialization and fee-override callback behavior with a mocked caller, but do not initialize a real PoolManager pool, provide liquidity, route swaps, or test a fork.
-- **Impact:** integration assumptions and actual fee behavior remain unverified.
-- **Mitigation:** add PoolManager integration tests, Base Sepolia fork tests, pool creation/liquidity scripts, and end-to-end swap tests before claiming a working market deployment.
-- **Status:** open integration item.
+- **Location:** callback execution and PoolManager integration.
+- **Previous gap:** unit tests only exercised callbacks through a mocked manager address and did not create a real pool, add liquidity, or route a swap.
+- **Fix:** `test/VolatilityFeeHookIntegration.t.sol` now uses Uniswap v4-core's real PoolManager and test routers to initialize a dynamic-fee pool, add liquidity, execute a swap, and compare the hook observation with PoolManager state.
+- **Evidence:** CI run #63 passed the integration test as part of nine total tests.
+- **Residual work:** run a Base Sepolia fork test and later a real testnet pool deployment with verified liquidity and swap transactions.
+- **Status:** local EVM integration coverage added; testnet integration remains open.
 
 ## Positive observations
 
@@ -48,28 +49,26 @@ The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or a
 - Observation state is keyed by PoolId, separating pool state.
 - Fee surcharge is capped by configured parameters and maximum LP fee constraints.
 - The hook does not request custom accounting return-delta permissions.
+- A real PoolManager test now exercises initialization, liquidity provision, and a swap through the hook.
 
 ## CI and static-analysis evidence
 
-The corrected source vendors minimal, MIT-attributed BaseHook, ImmutableState, and HookMiner helpers from the Uniswap v4 repositories under `src/vendor/uniswap-v4/`; Uniswap v4-core is pinned to `v4.0.0`.
+The project pins Uniswap v4-core to `v4.0.0` and compiles with Solidity 0.8.26.
 
-GitHub Actions run **#53** for commit `053a279c29237b835da4dacfa17691967b63ef3d` completed successfully on 2027-01-01. Formatting, compilation with Solidity 0.8.26, unit/fuzz tests, gas-report, Slither, and JSON artifact upload all passed. The tests reported **8 passed, 0 failed**: six arithmetic tests (including 512 fuzz cases across two properties) and two hook callback/address-permission tests.
+GitHub Actions [run #63](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53113953256) completed successfully on 2027-01-01. It passed compilation, unit/fuzz/integration tests, gas reporting, Slither, and JSON artifact upload. Tests reported **9 passed, 0 failed**, including one real PoolManager integration test.
 
-Workflow: https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53026962388
+Slither analyzed 26 contracts and reported five detector results. The `unused-return` notice is a deliberate partial read of PoolManager slot state (the hook uses only sqrt price and tick). The `unimplemented-functions` result is a known false positive for the implemented `getHookPermissions()` override. Other results concern broad upstream compiler pragma ranges and compiler-version metadata. See [SLITHER_TRIAGE.md](SLITHER_TRIAGE.md) for details.
 
-Slither produced five detector results. The Medium `unused-return` result is a deliberate partial read of PoolManager slot state (only sqrt price and tick are used); the Info `unimplemented-functions` result is a parser false positive for the implemented `getHookPermissions()` override, corroborated by successful compilation and permission tests. Remaining results concern broad upstream compiler pragma ranges and the pinned 0.8.26 build; see [SLITHER_TRIAGE.md](SLITHER_TRIAGE.md).
-
-This is automated CI/static-analysis evidence for the recorded commit only. It is not an independent audit, full PoolManager integration test, or deployment verification.
+This is automated CI/static-analysis and local integration evidence for the recorded commit only. It is not an independent audit, Base Sepolia deployment, mainnet fork test, or proof of economic safety.
 
 ## Required before production use
 
-1. Complete CI, pin exact Uniswap dependency commits, and run tests on the pinned versions.
-2. Add full PoolManager initialization, liquidity, and swap integration tests.
-3. Simulate adversarial tick paths, different sampling frequencies, sandwiching, self-trading, and LP outcomes.
-4. Establish fee bounds and fallback behavior under unusual states.
-5. Obtain an independent audit of the exact release commit.
-6. Deploy on a testnet, verify hook address bits, bytecode, PoolManager, and swap behavior.
-7. Do not route real liquidity or present returns/security guarantees until empirical and independent review is complete.
+1. Run Base Sepolia fork tests and pin exact dependency commits.
+2. Simulate adversarial tick paths, different sampling frequencies, sandwiching, self-trading, and LP outcomes.
+3. Establish fee bounds and fallback behavior under unusual states.
+4. Obtain an independent audit of the exact release commit.
+5. Deploy on a testnet, verify hook address bits, bytecode, PoolManager, and actual swap behavior.
+6. Do not route real liquidity or present returns/security guarantees until empirical and independent review is complete.
 
 ## Disclaimer
 
