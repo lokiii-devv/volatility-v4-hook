@@ -18,10 +18,10 @@ The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or a
 
 - **Severity:** High economic-design risk; not a demonstrated contract exploit.
 - **Location:** `_afterSwap()`, `VolatilityFeeMath.nextEwma()`.
-- **Observation:** every swap updates the EWMA by absolute tick movement since the prior swap. Two markets with the same price path but different swap frequency may produce different estimates; an attacker may also influence observed movement through transaction ordering or self-trading.
+- **Observation:** every swap updates the EWMA by absolute tick movement since the prior swap. Two markets with the same monotonic net tick movement but different swap frequency produce different estimates. A regression test now demonstrates this explicitly (one 100-tick observation produces EWMA 50, while ten 10-tick observations produce 9 at alpha 50%). An attacker may also influence observed movement through transaction ordering or self-trading.
 - **Impact:** the fee can be noisy, gameable, or poorly correlated with realized volatility.
 - **Mitigation:** evaluate time-weighted observations, fixed sampling intervals, robust TWAP/volatility estimators, rate limits, and adversarial sandwich/self-trade simulations. Publish empirical comparisons against static fees.
-- **Status:** open research issue; central limitation of the prototype.
+- **Status:** open research issue; central limitation of the prototype. The sampling sensitivity is now regression-tested and disclosed, but has not been eliminated.
 
 ### HOOK-002 — Hook address and callback permission bits are deployment-critical
 
