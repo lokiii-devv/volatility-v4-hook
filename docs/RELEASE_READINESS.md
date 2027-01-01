@@ -26,7 +26,7 @@
 
 - [x] Compiler and dependency versions pinned in Foundry configuration.
 - [x] Build, Foundry unit/fuzz tests, gas reporting, Slither, and severity gate in CI.
-- [x] Local real-PoolManager integration test initializes a dynamic-fee pool, adds liquidity, and swaps.
+- [x] Three local real-PoolManager integration tests cover initialization/liquidity/swap, per-pool observation isolation, and bounded fee response after tick movement.
 - [x] Sampling-rate dependence documented with a deterministic executable experiment.
 - [x] Add deterministic fixed-range concentrated-liquidity inventory, synthetic turnover, range-exit and fee-sensitivity stress scenarios to CI.
 - [x] Add a real PoolManager test that checks a fee increase after observed movement and enforces the configured fee cap.
