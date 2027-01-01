@@ -13,6 +13,8 @@ A Uniswap v4 research hook that overrides dynamic LP swap fees using an exponent
 - Dynamic-fee pool requirement.
 - CREATE2 hook-address mining for the declared permission bits.
 - Fuzz tests for EWMA bounds, signed tick differences, and fee caps.
+- PoolManager integration test that checks the post-movement fee override remains within the configured cap.
+- Deterministic concentrated-liquidity inventory stress model with fixed-range inventory, single-sided out-of-range exposure, turnover-derived synthetic fee volume, and static/dynamic fee sensitivity.
 - Real PoolManager integration test using Uniswap v4 test routers: initialize a dynamic-fee pool, add liquidity, execute a swap, and check the hook's post-swap observation against PoolManager state.
 
 **Important model limitation:** this is a per-swap tick-movement proxy, not a time-weighted or annualized realized-volatility estimator. Its output depends on swap frequency and transaction ordering. Extra no-movement swaps can decay the EWMA even when the coarse price path is unchanged. LVR recapture is not implemented.
@@ -51,7 +53,7 @@ The Foundry tests cover hook-address permission matching, dynamic-fee override b
 
 ## Economic comparison experiment
 
-[LP fee and markout comparison](docs/ECONOMIC_COMPARISON.md) and [the deterministic script](scripts/volatility_economic_comparison.py) compare the current dynamic fee arithmetic with a static-fee baseline under synthetic paths. The markout calculation is a toy proxy, not LP PnL or evidence of economic safety.
+[LP fee and markout comparison](docs/ECONOMIC_COMPARISON.md), [the original deterministic script](scripts/volatility_economic_comparison.py), and [the concentrated-liquidity inventory model](scripts/volatility_lp_inventory_simulation.py) compare static and dynamic fee policies under synthetic paths. The new model calculates single-range inventory and an inventory-change turnover proxy; it still does not model exact swaps, real LP fee growth, gas, trader response, MEV, or actual LP PnL.
 
 ## Security review and research documentation
 
