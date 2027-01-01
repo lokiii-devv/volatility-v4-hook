@@ -9,15 +9,33 @@ contract VolatilityFeeMathTest is Test {
         assertEq(VolatilityFeeMath.nextEwma(100, 300, 5_000), 200);
     }
 
+    function test_EwmaAtFullAlphaUsesCurrentObservation() public pure {
+        assertEq(VolatilityFeeMath.nextEwma(type(uint32).max, 42, 10_000), 42);
+    }
+
     function test_AbsoluteTickDeltaHandlesBothDirections() public pure {
         assertEq(VolatilityFeeMath.absTickDelta(-100, 100), 200);
         assertEq(VolatilityFeeMath.absTickDelta(100, -100), 200);
+    }
+
+    function test_AbsoluteTickDeltaAtInt24BoundsDoesNotOverflow() public pure {
+        assertEq(
+            VolatilityFeeMath.absTickDelta(type(int24).min, type(int24).max),
+            type(uint24).max
+        );
     }
 
     function test_FeeSurchargeIsCapped() public pure {
         uint24 fee = VolatilityFeeMath.feePips(3_000, 100, 10_000, 1_000);
         assertEq(fee, 13_000);
         assertLe(fee, 13_000);
+    }
+
+    function test_MaximumConfiguredSurchargeCapsMaximumInput() public pure {
+        uint24 fee = VolatilityFeeMath.feePips(
+            999_999, type(uint24).max, 1, type(uint32).max
+        );
+        assertEq(fee, 1_000_000);
     }
 
     function testFuzz_EwmaStaysBetweenInputs(uint32 previous, uint24 delta, uint16 alpha) public {
@@ -47,8 +65,22 @@ contract VolatilityFeeMathTest is Test {
         return VolatilityFeeMath.nextEwma(previous, delta, alpha);
     }
 
+    function callFeePips(
+        uint24 baseFee,
+        uint24 perTick,
+        uint24 maxSurcharge,
+        uint32 ewma
+    ) external pure returns (uint24) {
+        return VolatilityFeeMath.feePips(baseFee, perTick, maxSurcharge, ewma);
+    }
+
     function test_RevertsOnZeroAlpha() public {
         vm.expectRevert(VolatilityFeeMath.InvalidAlpha.selector);
         this.callNextEwma(1, 2, 0);
+    }
+
+    function test_RevertsWhenBaseFeePlusMaxSurchargeExceedsProtocolMax() public {
+        vm.expectRevert(VolatilityFeeMath.FeeConfigurationTooHigh.selector);
+        this.callFeePips(1_000_000, 1, 1, 100);
     }
 }
