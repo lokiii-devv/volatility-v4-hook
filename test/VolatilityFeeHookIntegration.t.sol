@@ -81,7 +81,7 @@ contract VolatilityFeeHookIntegrationTest is Deployers {
         modifyLiquidityRouter.modifyLiquidity(secondKey, LIQUIDITY_PARAMS, ZERO_BYTES);
 
         // A second pool with a different tick spacing has an independent observation.
-        assertTrue(firstPoolId != secondPoolId);
+        assertTrue(PoolId.unwrap(firstPoolId) != PoolId.unwrap(secondPoolId));
         (, uint32 secondInitialEwma, bool secondInitialized) = hook.getObservation(secondPoolId);
         assertTrue(secondInitialized);
         assertEq(secondInitialEwma, 0);
