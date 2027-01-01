@@ -9,7 +9,7 @@ import {VolatilityFeeHook} from "../src/VolatilityFeeHook.sol";
 
 /// @notice Mines a hook address with required permission bits and deploys using the CREATE2 proxy.
 contract DeployVolatilityHook is Script {
-    address internal constant CREATE2_DEPLOYER = 0x4e59b44847b379578588920ca78fbf26c0b4956c;
+    address internal constant CREATE2_DEPLOYER = 0x4e59b44847b379578588920cA78FbF26c0B4956C;
 
     function run() external returns (VolatilityFeeHook hook) {
         uint256 privateKey = vm.envUint("PRIVATE_KEY");
