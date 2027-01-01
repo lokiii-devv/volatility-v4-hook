@@ -2,7 +2,7 @@
 
 A Uniswap v4 research hook that overrides dynamic LP swap fees using an exponentially weighted average of per-swap absolute tick movement.
 
-> **Status:** implemented research hook. GitHub Actions CI run #53 passed formatting, compilation, 8 unit/fuzz tests, gas reporting, and Slither artifact upload. Testnet deployment and independent audit are not claimed.
+> **Status:** implemented research hook. GitHub Actions run [#54](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53113631490) passed compilation, 9 unit/fuzz/integration tests, gas reporting, and Slither artifact upload. Testnet deployment and independent audit are not claimed.
 
 ## Implemented scope
 
@@ -13,6 +13,7 @@ A Uniswap v4 research hook that overrides dynamic LP swap fees using an exponent
 - Dynamic-fee pool requirement.
 - CREATE2 hook-address mining for the declared permission bits.
 - Fuzz tests for EWMA bounds, signed tick differences, and fee caps.
+- Real PoolManager integration test using Uniswap v4's test routers: initializes a dynamic-fee pool, adds liquidity, executes a swap, and checks the hook's post-swap observation against PoolManager state.
 
 **Important model limitation:** this is a per-swap tick-movement proxy, not a time-weighted or annualized realized-volatility estimator. Its output depends on swap frequency and transaction ordering. LVR recapture is not implemented.
 
@@ -44,7 +45,7 @@ forge test -vvv
 forge test --gas-report
 ```
 
-The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. [CI with Slither run](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53026962388) reported 8 passed / 0 failed, including 512 fuzz cases across two arithmetic properties, plus a successful Slither report upload. Full PoolManager/fork integration testing remains outstanding.
+The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. [Latest passing CI run](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53113631490) reported 9 passed / 0 failed, including the real PoolManager integration test and the arithmetic fuzz tests. This is local EVM integration evidence, not a Base Sepolia deployment or a mainnet fork test.
 
 ## Security review
 
@@ -52,7 +53,7 @@ The Foundry tests cover hook-address permission matching, dynamic-fee override b
 - [Slither static-analysis triage](audits/SLITHER_TRIAGE.md)
 - [Threat model](audits/THREAT_MODEL.md)
 - The review explains sampling-rate dependence, address-bit deployment risk, and missing end-to-end pool integration. It is not an independent audit.
-- Remaining work includes sandwich/manipulation simulation, sampling-rate analysis, pool integration tests, gas profiling, and testing against pinned dependency commits.
+- Remaining work includes sandwich/manipulation simulation, sampling-rate analysis, testing against a Base Sepolia fork, gas profiling, and testing against pinned dependency commits.
 
 ## Base Sepolia deployment
 
