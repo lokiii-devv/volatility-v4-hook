@@ -30,6 +30,10 @@ jobs:
         run: python3 scripts/volatility_stress_scenarios.py
       - name: Verify synthetic LP fee and markout comparison
         run: python3 scripts/volatility_economic_comparison.py
+      - name: Verify concentrated-liquidity inventory and fee stress model
+        run: python3 scripts/volatility_lp_inventory_simulation.py
+      - name: Test concentrated-liquidity inventory model
+        run: python3 -m unittest scripts.test_volatility_lp_inventory -v
       - name: Gas report
         run: forge test --gas-report
       - name: Install Slither
