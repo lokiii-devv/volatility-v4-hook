@@ -44,9 +44,10 @@ forge build --sizes
 forge test -vvv
 forge test --gas-report
 python3 scripts/volatility_sampling_demo.py
+python3 scripts/volatility_stress_scenarios.py
 ```
 
-The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. A real PoolManager integration test exercises pool initialization, liquidity provision, and a swap. CI also runs the deterministic Python experiment that demonstrates per-swap sampling-rate dependence.
+The Foundry tests cover hook-address permission matching, dynamic-fee override behavior, constructor bounds, EWMA arithmetic, signed tick differences, and fee caps. A real PoolManager integration test exercises pool initialization, liquidity provision, and a swap. CI also runs deterministic Python experiments for sampling-rate dependence, tick oscillation, one-off spikes followed by quiet swaps, and the configured fee bound. These are estimator-behavior tests, not market or LP PnL simulations.
 
 ## Security review and research documentation
 
@@ -55,6 +56,7 @@ The Foundry tests cover hook-address permission matching, dynamic-fee override b
 - [Slither static-analysis triage](audits/SLITHER_TRIAGE.md)
 - [Threat model](audits/THREAT_MODEL.md)
 - [Sampling-rate experiment and interpretation](docs/SAMPLING_RATE_EXPERIMENT.md)
+- [Synthetic estimator stress scenarios](docs/SYNTHETIC_STRESS_SCENARIOS.md)
 - [Research and release-readiness register](docs/RELEASE_READINESS.md)
 
 These are internal engineering and research documents, not an independent audit. The script demonstrates a known estimator limitation; it does not establish economic safety or recommend production parameters. Before any production consideration, compare time-normalized alternatives on reproducible paths and simulate adversarial tick paths, different sampling frequencies, sandwiching, self-trading, LP outcomes, and user execution costs against static-fee baselines.
