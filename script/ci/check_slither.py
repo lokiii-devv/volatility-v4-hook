@@ -33,7 +33,18 @@ for finding in detectors:
     )
     if intentional_fixture_only:
         continue
-    blocking.append((impact, finding.get("check", "unknown"), finding.get("description", "")))
+    check = finding.get("check", "unknown")
+    description = finding.get("description", "")
+    # The hook intentionally reads only sqrtPriceX96 and tick from getSlot0;
+    # protocol-fee and LP-fee tuple members are not used by its estimator.
+    intentional_slot0_partial_read = (
+        check == "unused-return"
+        and "VolatilityFeeHook._afterSwap" in description
+        and "poolManager.getSlot0" in description
+    )
+    if intentional_slot0_partial_read:
+        continue
+    blocking.append((impact, check, description))
 
 if blocking:
     for impact, check, description in blocking:
