@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.26;
+
+import {Deployers} from "@uniswap/v4-core/test/utils/Deployers.sol";
+import {Hooks} from "@uniswap/v4-core/src/libraries/Hooks.sol";
+import {LPFeeLibrary} from "@uniswap/v4-core/src/libraries/LPFeeLibrary.sol";
+import {StateLibrary} from "@uniswap/v4-core/src/libraries/StateLibrary.sol";
+import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
+import {IHooks} from "@uniswap/v4-core/src/interfaces/IHooks.sol";
+import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
+import {PoolId} from "@uniswap/v4-core/src/types/PoolId.sol";
+import {HookMiner} from "../src/vendor/uniswap-v4/HookMiner.sol";
+import {VolatilityFeeHook} from "../src/VolatilityFeeHook.sol";
+
+/// @notice Exercises the hook through the real v4 PoolManager and its test routers.
+contract VolatilityFeeHookIntegrationTest is Deployers {
+    using StateLibrary for IPoolManager;
+
+    function setUp() public {
+        deployFreshManagerAndRouters();
+        deployMintAndApprove2Currencies();
+    }
+
+    function _deployHook() internal returns (VolatilityFeeHook hook) {
+        uint160 flags =
+            uint160(Hooks.AFTER_INITIALIZE_FLAG | Hooks.BEFORE_SWAP_FLAG | Hooks.AFTER_SWAP_FLAG);
+        bytes memory args = abi.encode(
+            manager, uint24(3_000), uint24(100), uint24(10_000), uint16(5_000)
+        );
+        (, bytes32 salt) =
+            HookMiner.find(address(this), flags, type(VolatilityFeeHook).creationCode, args);
+        hook = new VolatilityFeeHook{salt: salt}(manager, 3_000, 100, 10_000, 5_000);
+    }
+
+    function test_RealPoolManagerInitializesLiquidityAndSwapsThroughHook() public {
+        VolatilityFeeHook hook = _deployHook();
+
+        (PoolKey memory dynamicKey, PoolId poolId) = initPoolAndAddLiquidity(
+            currency0,
+            currency1,
+            IHooks(address(hook)),
+            LPFeeLibrary.DYNAMIC_FEE_FLAG,
+            SQRT_PRICE_1_1
+        );
+
+        (int24 initialTick, uint32 initialEwma, bool initialized) = hook.getObservation(poolId);
+        assertTrue(initialized);
+        assertEq(initialTick, 0);
+        assertEq(initialEwma, 0);
+
+        // The real PoolManager invokes beforeSwap and afterSwap. The router settles
+        // both token deltas, so this covers the complete pool swap path.
+        swap(dynamicKey, true, -1e15, "");
+
+        (int24 lastTick, uint32 ewmaAfterSwap, bool stillInitialized) =
+            hook.getObservation(poolId);
+        (,,, int24 managerTick) = manager.getSlot0(poolId);
+
+        assertTrue(stillInitialized);
+        assertEq(lastTick, managerTick);
+        assertGe(ewmaAfterSwap, initialEwma);
+    }
+}
