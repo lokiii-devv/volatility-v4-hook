@@ -38,7 +38,7 @@ The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or a
 - **Location:** callback execution and PoolManager integration.
 - **Previous gap:** unit tests only exercised callbacks through a mocked manager address and did not create a real pool, add liquidity, or route a swap.
 - **Fix:** `test/VolatilityFeeHookIntegration.t.sol` now uses Uniswap v4-core's real PoolManager and test routers to initialize a dynamic-fee pool, add liquidity, execute a swap, and compare the hook observation with PoolManager state.
-- **Evidence:** CI run #63 passed the integration test as part of nine total tests.
+- **Evidence:** CI run #72 passed the integration test as part of nine total tests.
 - **Residual work:** run a Base Sepolia fork test and later a real testnet pool deployment with verified liquidity and swap transactions.
 - **Status:** local EVM integration coverage added; testnet integration remains open.
 
@@ -55,7 +55,7 @@ The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or a
 
 The project pins Uniswap v4-core to `v4.0.0` and compiles with Solidity 0.8.26.
 
-GitHub Actions [run #63](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53113953256) completed successfully on 2027-01-01. It passed compilation, unit/fuzz/integration tests, gas reporting, Slither, and JSON artifact upload. Tests reported **9 passed, 0 failed**, including one real PoolManager integration test.
+GitHub Actions [run #72](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53114453688) completed successfully on 2027-01-01. It passed compilation, unit/fuzz/integration tests, gas reporting, Slither, and JSON artifact upload. Tests reported **9 passed, 0 failed**, including one real PoolManager integration test.
 
 Slither analyzed 26 contracts and reported five detector results. The `unused-return` notice is a deliberate partial read of PoolManager slot state (the hook uses only sqrt price and tick). The `unimplemented-functions` result is a known false positive for the implemented `getHookPermissions()` override. Other results concern broad upstream compiler pragma ranges and compiler-version metadata. See [SLITHER_TRIAGE.md](SLITHER_TRIAGE.md) for details.
 
