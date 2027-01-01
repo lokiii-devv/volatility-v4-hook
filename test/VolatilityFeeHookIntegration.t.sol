@@ -70,13 +70,15 @@ contract VolatilityFeeHookIntegrationTest is Deployers {
             LPFeeLibrary.DYNAMIC_FEE_FLAG,
             SQRT_PRICE_1_1
         );
-        (PoolKey memory secondKey, PoolId secondPoolId) = initPoolAndAddLiquidity(
+        (PoolKey memory secondKey, PoolId secondPoolId) = initPool(
             currency0,
             currency1,
             IHooks(address(hook)),
             LPFeeLibrary.DYNAMIC_FEE_FLAG,
+            120,
             SQRT_PRICE_1_1
         );
+        modifyLiquidityRouter.modifyLiquidity(secondKey, LIQUIDITY_PARAMS, ZERO_BYTES);
 
         // A second pool with a different tick spacing has an independent observation.
         assertTrue(firstPoolId != secondPoolId);
