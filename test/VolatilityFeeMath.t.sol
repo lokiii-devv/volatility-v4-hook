@@ -13,6 +13,20 @@ contract VolatilityFeeMathTest is Test {
         assertEq(VolatilityFeeMath.nextEwma(type(uint32).max, 42, 10_000), 42);
     }
 
+    function test_SameNetTickMovementDependsOnSwapSamplingFrequency() public pure {
+        // A single 100-tick observation and ten consecutive 10-tick observations
+        // describe the same monotonic net movement, but per-swap EWMA weights differ.
+        uint32 oneObservation = VolatilityFeeMath.nextEwma(0, 100, 5_000);
+        uint32 tenObservations;
+        for (uint256 i; i < 10; ++i) {
+            tenObservations = VolatilityFeeMath.nextEwma(tenObservations, 10, 5_000);
+        }
+
+        assertEq(oneObservation, 50);
+        assertEq(tenObservations, 9);
+        assertNotEq(oneObservation, tenObservations);
+    }
+
     function test_AbsoluteTickDeltaHandlesBothDirections() public pure {
         assertEq(VolatilityFeeMath.absTickDelta(-100, 100), 200);
         assertEq(VolatilityFeeMath.absTickDelta(100, -100), 200);
