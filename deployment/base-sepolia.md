@@ -10,7 +10,7 @@ Source: https://developers.uniswap.org/docs/protocols/v4/deployments
 
 ## Configure
 
-1. Create a fresh test-only EVM wallet and fund it with Base Sepolia ETH.
+1. Create a fresh test-only EVM wallet and fund it with at least 0.001 Base Sepolia ETH. The workflow checks the balance before deployment.
 2. Add repository secrets:
    - `BASE_SEPOLIA_RPC_URL`
    - `TESTNET_DEPLOYER_PRIVATE_KEY`
@@ -38,4 +38,4 @@ The script prints the deployed hook address in Foundry's broadcast output and wr
 - No LVR recapture mechanism is implemented.
 - This is a testnet research experiment, not a production-safe or audited fee strategy.
 
-After deployment, independently verify the CREATE2 address, callback permissions, deployed bytecode, transaction hash, and configured PoolManager. Only then add a deployment record to the README.
+After deployment, independently verify the CREATE2 address, callback permissions, deployed bytecode, transaction hash, and configured PoolManager. Copy evidence into [RECORD_TEMPLATE.md](RECORD_TEMPLATE.md). A hook deployment alone does not prove a pool was initialized, liquidity was added, or swaps were routed.
