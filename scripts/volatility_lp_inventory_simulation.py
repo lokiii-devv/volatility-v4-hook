@@ -96,6 +96,7 @@ def simulate(
     config: SimulationConfig = SimulationConfig(),
     start_tick: int = 0,
 ) -> dict[str, float | int | str]:
+    swaps = list(swaps)
     if not config.lower_tick < start_tick < config.upper_tick:
         raise ValueError("start_tick must be strictly inside the configured range")
     if config.base_fee_pips + config.max_surcharge_pips > MAX_PROTOCOL_FEE_PIPS:
@@ -107,7 +108,6 @@ def simulate(
     static_fees = 0.0
     dynamic_fees = 0.0
     total_turnover = 0.0
-    in_range_turnover = 0.0
     active_swaps = 0
     fee_samples: list[int] = []
 
@@ -128,7 +128,6 @@ def simulate(
         if notional > 0:
             active_swaps += 1
             total_turnover += notional
-            in_range_turnover += notional
             dynamic_fee = fee_pips(ewma, config)
             static_fees += notional * config.base_fee_pips / FEE_DENOMINATOR
             dynamic_fees += notional * dynamic_fee / FEE_DENOMINATOR
@@ -148,7 +147,7 @@ def simulate(
     max_fee = max(fee_samples, default=config.base_fee_pips)
     return {
         "scenario": name,
-        "swaps": len(list(swaps)) if not isinstance(swaps, list) else len(swaps),
+        "swaps": len(swaps),
         "active_swaps": active_swaps,
         "turnover": total_turnover,
         "static_fee": static_fees,
