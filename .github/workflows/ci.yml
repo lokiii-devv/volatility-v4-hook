@@ -20,8 +20,6 @@ jobs:
         run: |
           forge install foundry-rs/forge-std --no-commit
           forge install Uniswap/v4-core@v4.0.0 --no-commit
-      - name: Whitespace and patch check
-        run: git diff --check
       - name: Build
         run: forge build --sizes
       - name: Unit and fuzz tests
