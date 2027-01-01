@@ -24,6 +24,8 @@ jobs:
         run: forge build --sizes
       - name: Unit and fuzz tests
         run: forge test -vvv
+      - name: Verify sampling-cadence research experiment
+        run: python3 scripts/volatility_sampling_demo.py
       - name: Gas report
         run: forge test --gas-report
       - name: Install Slither
