@@ -93,4 +93,33 @@ contract VolatilityFeeHookIntegrationTest is Deployers {
         assertEq(firstEwmaAfter, 0);
     }
 
+    function test_FeeOverrideRespondsToObservedMovementAndRemainsCapped() public {
+        VolatilityFeeHook hook = _deployHook();
+        (PoolKey memory dynamicKey, PoolId poolId) = initPoolAndAddLiquidity(
+            currency0,
+            currency1,
+            IHooks(address(hook)),
+            LPFeeLibrary.DYNAMIC_FEE_FLAG,
+            SQRT_PRICE_1_1
+        );
+
+        swap(dynamicKey, true, -1e15, "");
+        (, uint32 ewma, bool initialized) = hook.getObservation(poolId);
+        assertTrue(initialized);
+        assertGt(ewma, 0);
+
+        IPoolManager.SwapParams memory params = IPoolManager.SwapParams({
+            zeroForOne: true,
+            amountSpecified: -1,
+            sqrtPriceLimitX96: MIN_PRICE_LIMIT
+        });
+        vm.prank(address(manager));
+        (,, uint24 feeOverride) = hook.beforeSwap(address(this), dynamicKey, params, "");
+
+        assertTrue((feeOverride & LPFeeLibrary.OVERRIDE_FEE_FLAG) != 0);
+        uint24 feePips = feeOverride & ~LPFeeLibrary.OVERRIDE_FEE_FLAG;
+        assertGt(feePips, 3_000);
+        assertLe(feePips, 13_000);
+    }
+
 }
