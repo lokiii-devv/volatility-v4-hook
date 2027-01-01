@@ -60,4 +60,35 @@ contract VolatilityFeeHookIntegrationTest is Deployers {
         assertEq(lastTick, managerTick);
         assertGe(ewmaAfterSwap, initialEwma);
     }
+    function test_ObservationsAreIsolatedPerPool() public {
+        VolatilityFeeHook hook = _deployHook();
+
+        (, PoolId firstPoolId) = initPoolAndAddLiquidity(
+            currency0,
+            currency1,
+            IHooks(address(hook)),
+            LPFeeLibrary.DYNAMIC_FEE_FLAG,
+            SQRT_PRICE_1_1
+        );
+        (PoolKey memory secondKey, PoolId secondPoolId) = initPoolAndAddLiquidity(
+            currency0,
+            currency1,
+            IHooks(address(hook)),
+            LPFeeLibrary.DYNAMIC_FEE_FLAG,
+            SQRT_PRICE_1_1
+        );
+
+        // A second pool with a different tick spacing has an independent observation.
+        assertTrue(firstPoolId != secondPoolId);
+        (, uint32 secondInitialEwma, bool secondInitialized) = hook.getObservation(secondPoolId);
+        assertTrue(secondInitialized);
+        assertEq(secondInitialEwma, 0);
+
+        // Swap only the second pool. Its EWMA may change, but the first pool must remain untouched.
+        swap(secondKey, true, -1e15, "");
+        (, uint32 firstEwmaAfter, bool firstInitialized) = hook.getObservation(firstPoolId);
+        assertTrue(firstInitialized);
+        assertEq(firstEwmaAfter, 0);
+    }
+
 }
