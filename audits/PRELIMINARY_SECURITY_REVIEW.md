@@ -49,15 +49,15 @@ The metric is a per-swap tick-movement proxy. It is **not** a time-weighted or a
 - Observation state is keyed by PoolId, separating pool state.
 - Fee surcharge is capped by configured parameters and maximum LP fee constraints.
 - The hook does not request custom accounting return-delta permissions.
-- Real PoolManager tests now exercise initialization, liquidity provision, swap execution, per-pool observation isolation, and a bounded fee increase after observed movement. CI also runs a fixed-range concentrated-liquidity inventory stress model with single-sided range exits and fee sensitivity.
+- Real PoolManager tests exercise initialization, liquidity provision, swap execution, per-pool observation isolation, and a bounded fee increase after observed movement. CI also runs a fixed-range concentrated-liquidity inventory stress model with single-sided range exits and 16 alpha/surcharge sensitivity combinations.
 
 ## CI and static-analysis evidence
 
 The project pins Uniswap v4-core to `v4.0.0` and compiles with Solidity 0.8.26.
 
-GitHub Actions [run #72](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53114453688) completed successfully on 2027-01-01. It passed compilation, unit/fuzz/integration tests, gas reporting, Slither, and JSON artifact upload. Tests reported **9 passed, 0 failed**, including one real PoolManager integration test.
+GitHub Actions main-branch [run #53158029716](https://github.com/lokiii-devv/volatility-v4-hook/actions/runs/53158029716) completed successfully on 2027-01-01. It passed compilation, **15 Foundry unit/fuzz/integration tests**, four Python model checks, gas reporting, Slither, the severity gate, and JSON artifact upload. The three PoolManager integration tests cover swap execution, per-pool observation isolation, and bounded fee response after observed tick movement.
 
-Slither analyzed 26 contracts and reported five detector results. The `unused-return` notice is a deliberate partial read of PoolManager slot state (the hook uses only sqrt price and tick). The `unimplemented-functions` result is a known false positive for the implemented `getHookPermissions()` override. Other results concern broad upstream compiler pragma ranges and compiler-version metadata. See [SLITHER_TRIAGE.md](SLITHER_TRIAGE.md) for details.
+Slither analyzed 26 contracts with 102 detectors and reported five result entries; the configured severity gate passed with no untriaged High/Medium finding. The `unused-return` notice is a deliberate partial read of PoolManager slot state (the hook uses only sqrt price and tick). The `unimplemented-functions` result is a known false positive for the implemented `getHookPermissions()` override. Other results concern broad upstream compiler pragma ranges and compiler-version metadata. See [SLITHER_TRIAGE.md](SLITHER_TRIAGE.md) for details.
 
 This is automated CI/static-analysis and local integration evidence for the recorded commit only. It is not an independent audit, Base Sepolia deployment, mainnet fork test, or proof of economic safety.
 
