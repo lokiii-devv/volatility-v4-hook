@@ -36,3 +36,8 @@ See [PRELIMINARY_SECURITY_REVIEW.md](PRELIMINARY_SECURITY_REVIEW.md), [THREAT_MO
 python -m pip install --upgrade slither-analyzer
 slither . --exclude-dependencies --fail-none --json slither-report.json
 ```
+
+
+## Follow-up triage — PoolManager slot read
+
+The CI severity gate allowlists the `unused-return` detector only for `VolatilityFeeHook._afterSwap`'s `poolManager.getSlot0` call. The hook intentionally consumes `sqrtPriceX96` and `tick`; protocol-fee and LP-fee tuple members are not inputs to the current per-swap estimator. This allowlist is specific to that call and must be revisited if future fee logic depends on any ignored tuple member.
